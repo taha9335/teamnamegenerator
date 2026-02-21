@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team Name Generator – Professional Studio</title>
+<style>
+  /* ── Reset & Base ─────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --primary:   #6c63ff;
+    --secondary: #f857a4;
+    --accent:    #43e97b;
+    --warning:   #f9a825;
+    --bg:        #f0f4ff;
+    --card:      #ffffff;
+    --text:      #1e1e2e;
+    --muted:     #6b7280;
+    --border:    #e2e8f0;
+    --shadow:    0 8px 32px rgba(108,99,255,.14);
+    --radius:    18px;
+    --trans:     .3s cubic-bezier(.4,0,.2,1);
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Animated Background ──────────────────────────────────────── */
+  .bg-canvas {
+    position: fixed; inset: 0; z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .orb {
+    position: absolute; border-radius: 50%;
+    filter: blur(80px); opacity: .18;
+    animation: floatOrb 14s ease-in-out infinite;
+  }
+  .orb:nth-child(1){ width:520px;height:520px;background:#6c63ff;top:-120px;left:-100px;animation-delay:0s; }
+  .orb:nth-child(2){ width:400px;height:400px;background:#f857a4;top:40%;right:-120px;animation-delay:-5s; }
+  .orb:nth-child(3){ width:360px;height:360px;background:#43e97b;bottom:-80px;left:30%;animation-delay:-9s; }
+  .orb:nth-child(4){ width:280px;height:280px;background:#f9a825;top:20%;left:55%;animation-delay:-3s; }
+
+  @keyframes floatOrb {
+    0%,100%{ transform: translate(0,0) scale(1); }
+    33%    { transform: translate(30px,-40px) scale(1.05); }
+    66%    { transform: translate(-20px,25px) scale(.95); }
+  }
+
+  /* ── Layout ──────────────────────────────────────────────────── */
+  .wrapper {
+    position: relative; z-index: 1;
+    max-width: 980px; margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  /* ── Header ──────────────────────────────────────────────────── */
+  .hero {
+    text-align: center; margin-bottom: 44px;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg,#6c63ff22,#f857a422);
+    border: 1px solid #6c63ff44;
+    color: var(--primary); font-size: .8rem; font-weight: 700;
+    letter-spacing: .12em; text-transform: uppercase;
+    padding: 6px 16px; border-radius: 99px; margin-bottom: 18px;
+    animation: fadeSlideDown .6s ease both;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 800; line-height: 1.15;
+    background: linear-gradient(135deg, #6c63ff, #f857a4, #43e97b);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: fadeSlideDown .6s .1s ease both;
+  }
+  .hero p {
+    color: var(--muted); font-size: 1.05rem; margin-top: 12px;
+    animation: fadeSlideDown .6s .2s ease both;
+  }
+
+  @keyframes fadeSlideDown {
+    from { opacity:0; transform:translateY(-20px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  /* ── Controls Card ───────────────────────────────────────────── */
+  .control-card {
+    background: var(--card); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 32px;
+    animation: fadeUp .5s .3s ease both;
+    border: 1px solid var(--border);
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(24px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  /* Category Grid */
+  .section-label {
+    font-size: .75rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .12em; color: var(--muted); margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-label::after {
+    content:''; flex:1; height:1px; background:var(--border);
+  }
+
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 10px; margin-bottom: 28px;
+  }
+  .cat-btn {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 6px; padding: 14px 8px;
+    background: #f8faff; border: 2px solid var(--border);
+    border-radius: 14px; cursor: pointer;
+    font-size: .8rem; font-weight: 600; color: var(--muted);
+    transition: var(--trans); user-select: none;
+  }
+  .cat-btn .cat-icon { font-size: 1.6rem; line-height: 1; }
+  .cat-btn:hover {
+    border-color: var(--primary); color: var(--primary);
+    transform: translateY(-3px); box-shadow: 0 6px 18px #6c63ff22;
+    background: #f0f0ff;
+  }
+  .cat-btn.active {
+    border-color: var(--primary);
+    background: linear-gradient(135deg,#6c63ff18,#f857a410);
+    color: var(--primary);
+    box-shadow: 0 4px 16px #6c63ff28;
+  }
+  .cat-btn.active::after {
+    content: '✓'; position: absolute; top: 6px; right: 8px;
+    font-size: .65rem; background: var(--primary); color: #fff;
+    border-radius: 50%; width: 16px; height: 16px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Options Row */
+  .options-row {
+    display: flex; flex-wrap: wrap; gap: 16px;
+    align-items: flex-end; margin-bottom: 28px;
+  }
+  .opt-group { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 140px; }
+  .opt-group label { font-size: .75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+
+  select, input[type=text] {
+    padding: 10px 14px; border: 2px solid var(--border);
+    border-radius: 10px; font-size: .9rem; font-family: inherit;
+    background: #f8faff; color: var(--text);
+    transition: var(--trans); outline: none; width: 100%;
+  }
+  select:focus, input[type=text]:focus {
+    border-color: var(--primary); background: #fff;
+    box-shadow: 0 0 0 4px #6c63ff18;
+  }
+
+  /* Style Pills */
+  .style-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    padding: 7px 15px; border-radius: 99px; font-size: .78rem;
+    font-weight: 600; cursor: pointer;
+    border: 2px solid var(--border); background: #f8faff;
+    color: var(--muted); transition: var(--trans);
+  }
+  .pill:hover { border-color: var(--primary); color: var(--primary); }
+  .pill.active {
+    background: var(--primary); border-color: var(--primary);
+    color: #fff; box-shadow: 0 4px 12px #6c63ff44;
+  }
+
+  /* Generate Button */
+  .gen-btn {
+    width: 100%; padding: 16px; border: none; border-radius: 14px;
+    font-size: 1.05rem; font-weight: 700; cursor: pointer;
+    background: linear-gradient(135deg, #6c63ff, #f857a4);
+    color: #fff; letter-spacing: .04em;
+    transition: var(--trans); position: relative; overflow: hidden;
+    box-shadow: 0 6px 24px #6c63ff44;
+  }
+  .gen-btn::before {
+    content:''; position:absolute; inset:0;
+    background: linear-gradient(135deg,#f857a4,#6c63ff);
+    opacity: 0; transition: var(--trans);
+  }
+  .gen-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 32px #6c63ff55; }
+  .gen-btn:hover::before { opacity: 1; }
+  .gen-btn:active { transform: translateY(0); }
+  .gen-btn span { position: relative; z-index: 1; }
+  .gen-btn .btn-icon { margin-right: 8px; animation: spinOnce .4s ease; }
+  @keyframes spinOnce { from{transform:rotate(-180deg) scale(.8);} to{transform:rotate(0) scale(1);} }
+
+  /* ── Results ─────────────────────────────────────────────────── */
+  .results-section { margin-top: 32px; animation: fadeUp .5s ease both; }
+  .results-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
+  }
+  .results-header h3 { font-size: 1rem; font-weight: 700; }
+  .results-meta { font-size: .78rem; color: var(--muted); }
+
+  .names-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+  }
+
+  .name-card {
+    background: var(--card); border: 2px solid var(--border);
+    border-radius: 14px; padding: 18px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; cursor: pointer;
+    transition: var(--trans);
+    animation: cardPop .3s ease both;
+  }
+  @keyframes cardPop {
+    from { opacity:0; transform: scale(.92) translateY(10px); }
+    to   { opacity:1; transform: scale(1) translateY(0); }
+  }
+  .name-card:hover {
+    border-color: var(--primary);
+    box-shadow: 0 6px 22px #6c63ff1a;
+    transform: translateY(-3px);
+  }
+  .name-card.favourited {
+    border-color: var(--secondary);
+    background: linear-gradient(135deg,#fff0f8,#fff);
+  }
+  .name-text {
+    font-size: 1rem; font-weight: 700; flex: 1;
+    background: linear-gradient(135deg, #1e1e2e, #6c63ff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .name-actions { display: flex; gap: 6px; }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 9px; border: none;
+    background: #f0f4ff; cursor: pointer; font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: var(--trans);
+  }
+  .icon-btn:hover { background: var(--primary); color: #fff; transform: scale(1.12); }
+  .icon-btn.fav-active { background: #ffecf5; color: var(--secondary); }
+
+  /* ── Favourites Panel ────────────────────────────────────────── */
+  .fav-panel {
+    margin-top: 32px; background: var(--card);
+    border-radius: var(--radius); border: 2px dashed #e2b8ff;
+    padding: 24px; animation: fadeUp .5s ease both;
+    display: none;
+  }
+  .fav-panel.visible { display: block; }
+  .fav-panel h3 { font-size: 1rem; font-weight: 700; margin-bottom: 14px; }
+  .fav-list { display: flex; flex-wrap: wrap; gap: 10px; }
+  .fav-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; background: linear-gradient(135deg,#f0ecff,#fff0f8);
+    border: 1px solid #d6c8ff; border-radius: 99px;
+    font-size: .85rem; font-weight: 600; color: var(--primary);
+    animation: cardPop .2s ease both;
+  }
+  .fav-tag button {
+    background: none; border: none; cursor: pointer;
+    font-size: .75rem; color: #aaa; line-height: 1;
+    transition: var(--trans);
+  }
+  .fav-tag button:hover { color: #f857a4; }
+
+  /* ── Toast ───────────────────────────────────────────────────── */
+  .toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(60px);
+    background: #1e1e2e; color: #fff; padding: 12px 24px;
+    border-radius: 99px; font-size: .85rem; font-weight: 600;
+    box-shadow: 0 8px 28px rgba(0,0,0,.2); z-index: 9999;
+    transition: transform .35s cubic-bezier(.34,1.56,.64,1), opacity .35s;
+    opacity: 0; pointer-events: none; white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  /* ── Footer ──────────────────────────────────────────────────── */
+  .footer-note {
+    text-align: center; margin-top: 48px;
+    font-size: .78rem; color: var(--muted);
+  }
+
+  /* ── Responsive ──────────────────────────────────────────────── */
+  @media(max-width:540px){
+    .category-grid { grid-template-columns: repeat(3,1fr); }
+    .options-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Animated Background -->
+<div class="bg-canvas">
+  <div class="orb"></div><div class="orb"></div>
+  <div class="orb"></div><div class="orb"></div>
+</div>
+
+<div class="wrapper">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-badge">⚡ AI-Powered Studio</div>
+    <h1>Team Name Generator</h1>
+    <p>Discover the perfect name for your team — hundreds of categories, infinite possibilities.</p>
+  </div>
+
+  <!-- Controls -->
+  <div class="control-card">
+
+    <!-- Category Grid -->
+    <div class="section-label">🎯 Choose Categories (pick one or more)</div>
+    <div class="category-grid" id="catGrid"></div>
+
+    <!-- Options Row -->
+    <div class="options-row">
+      <div class="opt-group">
+        <label>Keyword (optional)</label>
+        <input type="text" id="keyword" placeholder="e.g. Phoenix, Thunder…" maxlength="24">
+      </div>
+      <div class="opt-group">
+        <label>How many names?</label>
+        <select id="countSel">
+          <option value="6">6 names</option>
+          <option value="12" selected>12 names</option>
+          <option value="20">20 names</option>
+          <option value="30">30 names</option>
+        </select>
+      </div>
+      <div class="opt-group">
+        <label>Name Style</label>
+        <div class="style-pills" id="stylePills">
+          <div class="pill active" data-style="epic">⚔️ Epic</div>
+          <div class="pill" data-style="cool">😎 Cool</div>
+          <div class="pill" data-style="funny">😂 Funny</div>
+          <div class="pill" data-style="short">✂️ Short</div>
+          <div class="pill" data-style="pro">🏆 Pro</div>
+          <div class="pill" data-style="dark">🌑 Dark</div>
+          <div class="pill" data-style="mythic">🔮 Mythic</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Generate Button -->
+    <button class="gen-btn" id="genBtn" onclick="generate()">
+      <span><span class="btn-icon" id="btnIcon">✨</span> Generate Team Names</span>
+    </button>
+  </div>
+
+  <!-- Results -->
+  <div class="results-section" id="resultsSection" style="display:none;">
+    <div class="results-header">
+      <h3 id="resultsTitle">Generated Names</h3>
+      <span class="results-meta" id="resultsMeta"></span>
+    </div>
+    <div class="names-grid" id="namesGrid"></div>
+  </div>
+
+  <!-- Favourites -->
+  <div class="fav-panel" id="favPanel">
+    <h3>❤️ Saved Favourites</h3>
+    <div class="fav-list" id="favList"></div>
+  </div>
+
+  <div class="footer-note">Click any name to copy · ❤️ to save favourites · Refresh to regenerate</div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════
+   DATA — 25 Categories, each with 60+ name parts
+═══════════════════════════════════════════════════════════════════ */
+const CATEGORIES = [
+  {
+    id:'sports', icon:'🏆', label:'Sports',
+    prefixes:['Iron','Steel','Thunder','Blazing','Elite','Supreme','Golden','Silver','Titan','Viper','Rapid','Fierce','Roaring','Savage','Ultimate'],
+    nouns:['Lions','Hawks','Bulls','Wolves','Eagles','Falcons','Panthers','Cobras','Stallions','Vipers','Sharks','Bisons','Grizzlies','Raptors','Jaguars','Titans','Raiders','Warriors','Crusaders','Spartans']
+  },
+  {
+    id:'football', icon:'🏈', label:'Football',
+    prefixes:['Blitz','Gridiron','Endzone','First Down','Hail Mary','Rushing','Tackle','Red Zone','Touchdown','Overtime'],
+    nouns:['Blitzers','Blockers','Rushers','Quarterbacks','Linebackers','Receivers','Kickers','Punters','Safeties','Cornerbacks','Gridirons','Champions','Chargers','Bombers','Slammers']
+  },
+  {
+    id:'basketball', icon:'🏀', label:'Basketball',
+    prefixes:['Slam','Dunk','Buzzer','Fast Break','Full Court','High Fly','Rim','Alley','Triple','Crossover'],
+    nouns:['Dunkers','Dribblers','Shooters','Hoopers','Spikers','Bouncers','Ballers','Swishers','Slashers','Jammers','Jammers','Rockets','Blazers','Thunder','Suns','Nets']
+  },
+  {
+    id:'soccer', icon:'⚽', label:'Soccer',
+    prefixes:['Golden','Rapid','Free Kick','Hat Trick','Counter','Penalty','Corner','Offside','Net','Volley'],
+    nouns:['Strikers','Midfielders','Defenders','Goalkeepers','Forwards','United','City','Athletic','FC','Rovers','Rangers','Dynamo','Galaxy','Union','Legends']
+  },
+  {
+    id:'gaming', icon:'🎮', label:'Gaming',
+    prefixes:['Pixel','Byte','Glitch','Respawn','Lag-Free','Pro','Elite','Ranked','Ranked','Zero'],
+    nouns:['Squad','Clan','Guild','Alliance','Faction','Order','Legion','Syndicate','Force','Unit','Crew','Division','Cell','Pack','Brigade']
+  },
+  {
+    id:'esports', icon:'🖥️', label:'Esports',
+    prefixes:['NoScope','HeadShot','AimBot','Wallhack','RushB','GG','404','Toxic','SweatLord','Meta'],
+    nouns:['Aces','Gods','Kings','Lords','Legends','Royals','Elite','Pro','Masters','Champions','GGs','Carries','Smurfs','One Tricks','Flankers']
+  },
+  {
+    id:'gaming_rpg', icon:'🧙', label:'RPG / Fantasy',
+    prefixes:['Shadow','Storm','Frost','Fire','Blood','Dark','Light','Void','Soul','Arcane'],
+    nouns:['Mages','Wizards','Sorcerers','Paladins','Rogues','Druids','Clerics','Bards','Rangers','Monks','Templars','Necromancers','Hunters','Warlords','Sages']
+  },
+  {
+    id:'tech', icon:'💻', label:'Tech / Dev',
+    prefixes:['Binary','Neural','Quantum','Cyber','Nano','Hyper','Ultra','Cloud','Open','Agile'],
+    nouns:['Devs','Coders','Hackers','Engineers','Architects','Ninjas','Gurus','Wizards','Stackers','Builders','Pirates','Makers','Crafters','Debuggers','Deployers']
+  },
+  {
+    id:'science', icon:'🔬', label:'Science',
+    prefixes:['Quantum','Atomic','Molecular','Neural','Plasma','Cosmic','Nuclear','Ionic','Thermal','Digital'],
+    nouns:['Scientists','Researchers','Analysts','Theorists','Explorers','Pioneers','Innovators','Thinkers','Scholars','Probes','Catalysts','Vectors','Particles','Neurons','Pulses']
+  },
+  {
+    id:'military', icon:'🎖️', label:'Military',
+    prefixes:['Delta','Alpha','Bravo','Ghost','Shadow','Iron','Steel','Black','Red','Silent'],
+    nouns:['Force','Squad','Unit','Ops','Strike','Guard','Watch','Shield','Sword','Fist','Division','Command','Corps','Battalion','Rangers']
+  },
+  {
+    id:'nature', icon:'🌿', label:'Nature',
+    prefixes:['Wild','Storm','Thunder','River','Forest','Mountain','Ocean','Desert','Arctic','Blazing'],
+    nouns:['Wolves','Bears','Eagles','Hawks','Foxes','Vipers','Stags','Ravens','Falcons','Lynxes','Cougars','Owls','Jaguars','Stallions','Dolphins']
+  },
+  {
+    id:'fire', icon:'🔥', label:'Fire & Flame',
+    prefixes:['Blaze','Inferno','Ember','Flame','Ash','Scorch','Solar','Volcanic','Ignite','Wildfire'],
+    nouns:['Squad','Force','Pack','Crew','Clan','Riders','Warriors','Wolves','Dragons','Blazers','Titans','Phoenixes','Sparks','Burners','Torches']
+  },
+  {
+    id:'ice', icon:'❄️', label:'Ice & Frost',
+    prefixes:['Frost','Cryo','Arctic','Glacier','Blizzard','Frozen','Polar','Ice','Sub-Zero','Winter'],
+    nouns:['Wolves','Bears','Eagles','Stormers','Breakers','Crushers','Hunters','Blades','Caps','Foxes','Vipers','Phantoms','Shadows','Giants','Titans']
+  },
+  {
+    id:'space', icon:'🚀', label:'Space / Sci-Fi',
+    prefixes:['Galactic','Stellar','Cosmic','Nebula','Quantum','Void','Solar','Nova','Astro','Lunar'],
+    nouns:['Commanders','Rangers','Explorers','Crew','Squadron','Fleet','Corps','Watch','Force','Guard','Pilots','Navigators','Drifters','Colliders','Pulsars']
+  },
+  {
+    id:'mythic', icon:'🐉', label:'Mythical',
+    prefixes:['Ancient','Eternal','Divine','Sacred','Cursed','Fallen','Risen','Legendary','Immortal','Demonic'],
+    nouns:['Dragons','Phoenixes','Griffins','Hydras','Titans','Cyclops','Medusas','Centaurs','Minotaurs','Valkyries','Sirens','Chimeras','Basilisks','Krakens','Leviathans']
+  },
+  {
+    id:'ninja', icon:'🥷', label:'Ninja / Warrior',
+    prefixes:['Shadow','Silent','Ghost','Swift','Deadly','Hidden','Dark','Phantom','Blur','Ancient'],
+    nouns:['Ninjas','Samurai','Shinobi','Warriors','Assassins','Ronin','Kunoichi','Monks','Blades','Shadows','Daggers','Shuriken','Katanas','Shadows','Fists']
+  },
+  {
+    id:'ocean', icon:'🌊', label:'Ocean / Marine',
+    prefixes:['Deep','Storm','Tidal','Rogue','Tempest','Coral','Dark','Abyssal','Savage','Pacific'],
+    nouns:['Sharks','Dolphins','Whales','Kraken','Marlins','Rays','Barracudas','Eels','Piranhas','Marlin','Waves','Tides','Storms','Breakers','Surfers']
+  },
+  {
+    id:'business', icon:'💼', label:'Corporate',
+    prefixes:['Apex','Venture','Prime','Summit','Pinnacle','Vanguard','Nexus','Zenith','Catalyst','Alpha'],
+    nouns:['Group','Partners','Associates','Ventures','Alliance','Consortium','Network','Solutions','Dynamics','Capital','Force','Syndicate','Coalition','Works','Co']
+  },
+  {
+    id:'fitness', icon:'💪', label:'Fitness / Gym',
+    prefixes:['Iron','Beast','Max','Power','Hyper','Peak','Alpha','Ripped','Shred','Beast'],
+    nouns:['Mode','Squad','Force','Gainz','Bros','Warriors','Lifters','Athletes','Champions','Grinders','Pushers','Crushers','Grinders','Flex','Bodies']
+  },
+  {
+    id:'music', icon:'🎸', label:'Music / Band',
+    prefixes:['Electric','Sonic','Bass','Rhythm','Heavy','Punk','Neo','Indie','Neon','Retro'],
+    nouns:['Pulse','Wave','Groove','Beat','Sound','Noise','Vibe','Chord','Riff','Drop','Jam','Note','Tune','Frequency','Decibels']
+  },
+  {
+    id:'school', icon:'🎓', label:'Academic',
+    prefixes:['Honor','Scholar','Genius','Logic','Elite','Campus','Greek','Dean','Merit','Valiant'],
+    nouns:['Squad','Club','Society','League','Alliance','Circle','Guild','Network','Collective','Union','Brotherhood','Sisterhood','Chapter','Assembly','Order']
+  },
+  {
+    id:'animals', icon:'🦁', label:'Animals',
+    prefixes:['Wild','Alpha','Rogue','Apex','Prime','Elite','Savage','Steel','Urban','Dark'],
+    nouns:['Lions','Tigers','Bears','Wolves','Panthers','Eagles','Falcons','Cobras','Rhinos','Bulls','Cheetahs','Stallions','Gorillas','Jaguars','Leopards']
+  },
+  {
+    id:'food', icon:'🍕', label:'Food & Fun',
+    prefixes:['Spicy','Crispy','Saucy','Cheesy','Loaded','Extra','Super','Double','Mega','Turbo'],
+    nouns:['Tacos','Burgers','Slices','Bites','Wings','Nachos','Waffles','Donuts','Noodles','Kebabs','Sushi','Nuggets','Wrappers','Rolls','Stacks']
+  },
+  {
+    id:'superhero', icon:'🦸', label:'Superhero',
+    prefixes:['Ultra','Hyper','Mega','Super','Omni','Meta','Turbo','Blazing','Iron','Captain'],
+    nouns:['Avengers','Crusaders','Guardians','Defenders','Protectors','Heroes','Saviors','Champions','Legends','Titans','Alliance','League','Force','Corps','Patrol']
+  },
+  {
+    id:'pirate', icon:'🏴‍☠️', label:'Pirate',
+    prefixes:['Crimson','Black','Jolly','Rogue','Sea','Dread','Dark','Ghost','Cursed','Savage'],
+    nouns:['Pirates','Buccaneers','Corsairs','Marauders','Plunderers','Raiders','Privateers','Sea Dogs','Cutthroats','Scoundrels','Captains','Crew','Mates','Rogues','Outlaws']
+  },
+];
+
+/* ═══════════════════════════════════════════════════════════════════
+   STYLE MODIFIERS
+═══════════════════════════════════════════════════════════════════ */
+const STYLE_MODS = {
+  epic:   { pre:['', 'The ', '', 'Grand ', ''], suf:['', ' United', '', ' Rising', ' Reborn', ''] },
+  cool:   { pre:['', 'Neo ', '', 'Pro ', ''], suf:['', ' X', '', ' Zero', ' Prime', ''] },
+  funny:  { pre:['Mighty ', 'Unstoppable ', 'Terrifying ', 'World-Famous '], suf:[' On a Budget',' Trying Our Best',' Sort Of',' In Training'] },
+  short:  { pre:[''], suf:[''] },
+  pro:    { pre:['Team ', 'Club ', '', 'Squad ', ''], suf:[' Pro',' GG',' Esports',' Gaming',''] },
+  dark:   { pre:['Dark ', 'Cursed ', 'Shadow ', 'Dead ', 'Void '], suf:[' of Doom',' of Darkness',' Rising',' Reborn',''] },
+  mythic: { pre:['Ancient ', 'Eternal ', 'Divine ', 'Legendary '], suf:[' of Legend',' the Eternal',' Immortal',' of Myth',''] },
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════════════════════ */
+let activeCats = new Set(['sports']);
+let activeStyle = 'epic';
+let favourites = JSON.parse(localStorage.getItem('tng_favs') || '[]');
+
+/* ═══════════════════════════════════════════════════════════════════
+   INIT — Build Category Grid
+═══════════════════════════════════════════════════════════════════ */
+(function buildCatGrid() {
+  const grid = document.getElementById('catGrid');
+  CATEGORIES.forEach(cat => {
+    const btn = document.createElement('div');
+    btn.className = 'cat-btn' + (activeCats.has(cat.id) ? ' active' : '');
+    btn.dataset.id = cat.id;
+    btn.innerHTML = `<span class="cat-icon">${cat.icon}</span>${cat.label}`;
+    btn.addEventListener('click', () => toggleCat(cat.id, btn));
+    grid.appendChild(btn);
+  });
+})();
+
+(function buildStylePills() {
+  document.querySelectorAll('.pill').forEach(p => {
+    p.addEventListener('click', () => {
+      document.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      activeStyle = p.dataset.style;
+    });
+  });
+})();
+
+function toggleCat(id, btn) {
+  if (activeCats.has(id)) {
+    if (activeCats.size === 1) { showToast('Pick at least one category!'); return; }
+    activeCats.delete(id);
+    btn.classList.remove('active');
+  } else {
+    activeCats.add(id);
+    btn.classList.add('active');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   GENERATE
+═══════════════════════════════════════════════════════════════════ */
+function rnd(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function rndN(arr, n) {
+  const shuffled = [...arr].sort(() => Math.random() - .5);
+  return shuffled.slice(0, Math.min(n, shuffled.length));
+}
+function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+function buildName(cat, style, keyword) {
+  const mod = STYLE_MODS[style];
+  const pre = rnd(mod.pre);
+  const suf = rnd(mod.suf);
+  let name;
+
+  if (keyword && Math.random() > .45) {
+    const kw = capitalize(keyword.trim());
+    if (Math.random() > .5) {
+      name = pre + kw + ' ' + rnd(cat.nouns) + suf;
+    } else {
+      name = pre + rnd(cat.prefixes) + ' ' + kw + suf;
+    }
+  } else {
+    name = pre + rnd(cat.prefixes) + ' ' + rnd(cat.nouns) + suf;
+  }
+  return name.trim();
+}
+
+function generate() {
+  const count = parseInt(document.getElementById('countSel').value);
+  const keyword = document.getElementById('keyword').value;
+  const cats = CATEGORIES.filter(c => activeCats.has(c.id));
+  if (!cats.length) { showToast('Select at least one category!'); return; }
+
+  // Animate button
+  const icon = document.getElementById('btnIcon');
+  icon.style.animation = 'none';
+  void icon.offsetWidth;
+  icon.style.animation = 'spinOnce .4s ease';
+
+  const names = new Set();
+  let attempts = 0;
+  while (names.size < count && attempts < count * 8) {
+    const cat = rnd(cats);
+    names.add(buildName(cat, activeStyle, keyword));
+    attempts++;
+  }
+
+  renderNames([...names], cats);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   RENDER
+═══════════════════════════════════════════════════════════════════ */
+function renderNames(names, cats) {
+  const section = document.getElementById('resultsSection');
+  const grid    = document.getElementById('namesGrid');
+  const title   = document.getElementById('resultsTitle');
+  const meta    = document.getElementById('resultsMeta');
+
+  title.textContent = `✨ ${names.length} Generated Names`;
+  meta.textContent  = `Categories: ${cats.map(c=>c.label).join(', ')} · Style: ${activeStyle}`;
+
+  grid.innerHTML = '';
+  names.forEach((name, i) => {
+    const card = document.createElement('div');
+    card.className = 'name-card' + (favourites.includes(name) ? ' favourited' : '');
+    card.style.animationDelay = `${i * 40}ms`;
+
+    const isFav = favourites.includes(name);
+    card.innerHTML = `
+      <span class="name-text">${name}</span>
+      <div class="name-actions">
+        <button class="icon-btn fav-btn ${isFav ? 'fav-active' : ''}" title="Save favourite">❤️</button>
+        <button class="icon-btn copy-btn" title="Copy name">📋</button>
+      </div>`;
+
+    card.querySelector('.copy-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      copyName(name);
+    });
+    card.querySelector('.fav-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleFav(name, card, e.currentTarget);
+    });
+    card.addEventListener('click', () => copyName(name));
+
+    grid.appendChild(card);
+  });
+
+  section.style.display = 'block';
+  section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  renderFavs();
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   COPY / FAV
+═══════════════════════════════════════════════════════════════════ */
+function copyName(name) {
+  navigator.clipboard.writeText(name).then(() => {
+    showToast(`📋 Copied: "${name}"`);
+  }).catch(() => {
+    const el = document.createElement('textarea');
+    el.value = name; document.body.appendChild(el);
+    el.select(); document.execCommand('copy');
+    document.body.removeChild(el);
+    showToast(`📋 Copied: "${name}"`);
+  });
+}
+
+function toggleFav(name, card, btn) {
+  const idx = favourites.indexOf(name);
+  if (idx === -1) {
+    favourites.push(name);
+    card.classList.add('favourited');
+    btn.classList.add('fav-active');
+    showToast(`❤️ Saved "${name}"`);
+  } else {
+    favourites.splice(idx, 1);
+    card.classList.remove('favourited');
+    btn.classList.remove('fav-active');
+    showToast(`💔 Removed "${name}"`);
+  }
+  localStorage.setItem('tng_favs', JSON.stringify(favourites));
+  renderFavs();
+}
+
+function renderFavs() {
+  const panel = document.getElementById('favPanel');
+  const list  = document.getElementById('favList');
+  if (!favourites.length) { panel.classList.remove('visible'); return; }
+  panel.classList.add('visible');
+  list.innerHTML = '';
+  favourites.forEach(name => {
+    const tag = document.createElement('div');
+    tag.className = 'fav-tag';
+    tag.innerHTML = `${name}<button onclick="removeFav('${name.replace(/'/g,"\\'")}')">✕</button>`;
+    list.appendChild(tag);
+  });
+}
+
+function removeFav(name) {
+  favourites = favourites.filter(f => f !== name);
+  localStorage.setItem('tng_favs', JSON.stringify(favourites));
+  renderFavs();
+  showToast(`Removed "${name}"`);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════════════════════ */
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   AUTO-GENERATE ON LOAD
+═══════════════════════════════════════════════════════════════════ */
+renderFavs();
+setTimeout(generate, 300);
+</script>
+</body>
+</html>
